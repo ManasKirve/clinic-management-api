@@ -27,7 +27,7 @@ services:
       - mysql_data:/var/lib/mysql
       - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysql --user=$$${MYSQL_USER} --password=$$${MYSQL_PASSWORD} --database=$$${MYSQL_DATABASE} -e 'SELECT id FROM doctor_notes LIMIT 0'"]
+      test: ["CMD-SHELL", "mysql --protocol=tcp --user=$${MYSQL_USER} --password=$${MYSQL_PASSWORD} --database=$${MYSQL_DATABASE} -e 'SELECT id FROM doctor_notes LIMIT 0'"]
       interval: 5s
       timeout: 5s
       retries: 30
