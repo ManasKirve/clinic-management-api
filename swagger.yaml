@@ -1,0 +1,989 @@
+"openapi": "3.0.3"
+"info":
+  "title": "Clinic Management API"
+  "version": "1.0.0"
+"servers": [{"url":"http://localhost:3000"}]
+"security": [{"bearerAuth":[]}]
+"components":
+  "securitySchemes":
+    "bearerAuth":
+      "type": "http"
+      "scheme": "bearer"
+      "bearerFormat": "JWT"
+"paths":
+  "/auth/register":
+    "post":
+      "summary": "Register"
+      "responses":
+        "201":
+          "description": "Created"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "id":
+                    "type": "integer"
+                    "minimum": 1
+                  "role":
+                    "type": "string"
+                    "enum": ["PATIENT","DOCTOR"]
+        "400":
+          "description": "Invalid input"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "409":
+          "description": "Duplicate email, invalid transition, or missing note"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+      "description": "Specialization is required for doctors."
+      "security": []
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "name":
+                  "type": "string"
+                "email":
+                  "type": "string"
+                  "format": "email"
+                "password":
+                  "type": "string"
+                  "format": "password"
+                  "minLength": 8
+                "role":
+                  "type": "string"
+                  "enum": ["PATIENT","DOCTOR"]
+                "specialization":
+                  "type": "string"
+              "required": ["name","email","password","role"]
+            "example":
+              "name": "Alex Patient"
+              "email": "patient@example.com"
+              "password": "example-password"
+              "role": "PATIENT"
+  "/auth/login":
+    "post":
+      "summary": "Sign in"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "id":
+                    "type": "integer"
+                    "minimum": 1
+                  "role":
+                    "type": "string"
+                    "enum": ["PATIENT","DOCTOR"]
+                  "token":
+                    "type": "string"
+        "400":
+          "description": "Invalid input"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "401":
+          "description": "Authentication required or credentials invalid"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+      "security": []
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "email":
+                  "type": "string"
+                  "format": "email"
+                "password":
+                  "type": "string"
+                  "format": "password"
+                  "minLength": 8
+              "required": ["email","password"]
+            "example":
+              "email": "patient@example.com"
+              "password": "example-password"
+  "/doctors":
+    "get":
+      "summary": "Search doctors"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "array"
+                "items":
+                  "type": "object"
+                  "properties":
+                    "id":
+                      "type": "integer"
+                      "minimum": 1
+                    "name":
+                      "type": "string"
+                    "specialization":
+                      "type": "string"
+        "400":
+          "description": "Invalid input"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "401":
+          "description": "Authentication required or credentials invalid"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "403":
+          "description": "Access denied"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+      "parameters": [{"name":"specialization","in":"query","schema":{"type":"string"}}]
+  "/patients/me":
+    "get":
+      "summary": "Read own profile"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "id":
+                    "type": "integer"
+                    "minimum": 1
+                  "name":
+                    "type": "string"
+                  "dateOfBirth":
+                    "type": "string"
+                    "format": "date"
+                    "nullable": true
+                  "bloodGroup":
+                    "type": "string"
+                    "nullable": true
+                    "enum": ["A+","A-","B+","B-","AB+","AB-","O+","O-",null]
+                  "allergies":
+                    "type": "string"
+                    "nullable": true
+                    "maxLength": 4000
+        "400":
+          "description": "Invalid input"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "401":
+          "description": "Authentication required or credentials invalid"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "403":
+          "description": "Access denied"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+    "patch":
+      "summary": "Update own profile"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "id":
+                    "type": "integer"
+                    "minimum": 1
+                  "name":
+                    "type": "string"
+                  "dateOfBirth":
+                    "type": "string"
+                    "format": "date"
+                    "nullable": true
+                  "bloodGroup":
+                    "type": "string"
+                    "nullable": true
+                    "enum": ["A+","A-","B+","B-","AB+","AB-","O+","O-",null]
+                  "allergies":
+                    "type": "string"
+                    "nullable": true
+                    "maxLength": 4000
+        "400":
+          "description": "Invalid input"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "401":
+          "description": "Authentication required or credentials invalid"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "403":
+          "description": "Access denied"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "dateOfBirth":
+                  "type": "string"
+                  "format": "date"
+                  "nullable": true
+                "bloodGroup":
+                  "type": "string"
+                  "nullable": true
+                  "enum": ["A+","A-","B+","B-","AB+","AB-","O+","O-",null]
+                "allergies":
+                  "type": "string"
+                  "nullable": true
+                  "maxLength": 4000
+            "example":
+              "dateOfBirth": "1995-08-20"
+              "bloodGroup": "O+"
+              "allergies": "None"
+  "/patients/{patientId}":
+    "get":
+      "summary": "Read patient profile"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "id":
+                    "type": "integer"
+                    "minimum": 1
+                  "name":
+                    "type": "string"
+                  "dateOfBirth":
+                    "type": "string"
+                    "format": "date"
+                    "nullable": true
+                  "bloodGroup":
+                    "type": "string"
+                    "nullable": true
+                    "enum": ["A+","A-","B+","B-","AB+","AB-","O+","O-",null]
+                  "allergies":
+                    "type": "string"
+                    "nullable": true
+                    "maxLength": 4000
+        "400":
+          "description": "Invalid input"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "401":
+          "description": "Authentication required or credentials invalid"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "403":
+          "description": "Access denied"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "404":
+          "description": "Resource not found"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+      "description": "Requires an accepted or completed appointment for doctors. Patients can read their own profile."
+      "parameters": [{"name":"patientId","in":"path","required":true,"schema":{"type":"integer","minimum":1}}]
+  "/appointments":
+    "post":
+      "summary": "Request appointment"
+      "responses":
+        "201":
+          "description": "Created"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "id":
+                    "type": "integer"
+                    "minimum": 1
+                  "status":
+                    "type": "string"
+        "400":
+          "description": "Invalid input"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "401":
+          "description": "Authentication required or credentials invalid"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "403":
+          "description": "Access denied"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "404":
+          "description": "Resource not found"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "doctorId":
+                  "type": "integer"
+                  "minimum": 1
+                "date":
+                  "type": "string"
+                  "format": "date-time"
+                "reason":
+                  "type": "string"
+              "required": ["doctorId","date","reason"]
+            "example":
+              "doctorId": 2
+              "date": "2030-01-15T09:30:00Z"
+              "reason": "Follow-up"
+    "get":
+      "summary": "List appointments"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "array"
+                "items":
+                  "type": "object"
+                  "properties":
+                    "id":
+                      "type": "integer"
+                      "minimum": 1
+                    "patientId":
+                      "type": "integer"
+                      "minimum": 1
+                    "doctorId":
+                      "type": "integer"
+                      "minimum": 1
+                    "date":
+                      "type": "string"
+                    "reason":
+                      "type": "string"
+                    "status":
+                      "type": "string"
+        "400":
+          "description": "Invalid input"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "401":
+          "description": "Authentication required or credentials invalid"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "403":
+          "description": "Access denied"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+      "description": "Lists appointments for the signed-in patient or doctor."
+  "/appointments/{appointmentId}/status":
+    "patch":
+      "summary": "Update appointment status"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "id":
+                    "type": "integer"
+                    "minimum": 1
+                  "status":
+                    "type": "string"
+        "400":
+          "description": "Invalid input"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "401":
+          "description": "Authentication required or credentials invalid"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "403":
+          "description": "Access denied"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "404":
+          "description": "Resource not found"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "409":
+          "description": "Duplicate email, invalid transition, or missing note"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+      "description": "Only the assigned doctor can update status. Completion requires an accepted appointment and a saved doctor note."
+      "parameters": [{"name":"appointmentId","in":"path","required":true,"schema":{"type":"integer","minimum":1}}]
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "status":
+                  "type": "string"
+                  "enum": ["ACCEPTED","REJECTED","COMPLETED"]
+              "required": ["status"]
+            "example":
+              "status": "ACCEPTED"
+  "/appointments/{appointmentId}/notes":
+    "post":
+      "summary": "Add doctor note"
+      "responses":
+        "201":
+          "description": "Created"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "id":
+                    "type": "integer"
+                    "minimum": 1
+                  "appointmentId":
+                    "type": "integer"
+                    "minimum": 1
+                  "body":
+                    "type": "string"
+        "400":
+          "description": "Invalid input"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "401":
+          "description": "Authentication required or credentials invalid"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "403":
+          "description": "Access denied"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+      "description": "Requires an accepted or completed appointment assigned to the doctor."
+      "parameters": [{"name":"appointmentId","in":"path","required":true,"schema":{"type":"integer","minimum":1}}]
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "type": "object"
+              "properties":
+                "body":
+                  "type": "string"
+              "required": ["body"]
+            "example":
+              "body": "Follow-up appointment discussed."
+    "get":
+      "summary": "List doctor notes"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "array"
+                "items":
+                  "type": "object"
+                  "properties":
+                    "id":
+                      "type": "integer"
+                      "minimum": 1
+                    "appointmentId":
+                      "type": "integer"
+                      "minimum": 1
+                    "body":
+                      "type": "string"
+                    "createdAt":
+                      "type": "string"
+        "400":
+          "description": "Invalid input"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "401":
+          "description": "Authentication required or credentials invalid"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "403":
+          "description": "Access denied"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "404":
+          "description": "Resource not found"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+      "description": "Available to the patient and the assigned doctor. Doctor access requires an accepted or completed appointment."
+      "parameters": [{"name":"appointmentId","in":"path","required":true,"schema":{"type":"integer","minimum":1}}]
+  "/reports":
+    "post":
+      "summary": "Upload report"
+      "responses":
+        "201":
+          "description": "Created"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "id":
+                    "type": "integer"
+                    "minimum": 1
+                  "title":
+                    "type": "string"
+                  "mimeType":
+                    "type": "string"
+                  "sizeBytes":
+                    "type": "integer"
+                    "minimum": 1
+        "400":
+          "description": "Invalid input"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "401":
+          "description": "Authentication required or credentials invalid"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "403":
+          "description": "Access denied"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "413":
+          "description": "File exceeds 5 MB"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "415":
+          "description": "Unsupported report format"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+      "description": "Upload one PDF, JPEG, or PNG, up to 5 MB."
+      "requestBody":
+        "required": true
+        "content":
+          "multipart/form-data":
+            "schema":
+              "type": "object"
+              "properties":
+                "title":
+                  "type": "string"
+                "file":
+                  "type": "string"
+                  "format": "binary"
+              "required": ["title","file"]
+            "example":
+              "title": "Lab results"
+    "get":
+      "summary": "List own reports"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "array"
+                "items":
+                  "type": "object"
+                  "properties":
+                    "id":
+                      "type": "integer"
+                      "minimum": 1
+                    "title":
+                      "type": "string"
+                    "mimeType":
+                      "type": "string"
+                    "sizeBytes":
+                      "type": "integer"
+                      "minimum": 1
+                    "createdAt":
+                      "type": "string"
+        "400":
+          "description": "Invalid input"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "401":
+          "description": "Authentication required or credentials invalid"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "403":
+          "description": "Access denied"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+  "/patients/{patientId}/reports":
+    "get":
+      "summary": "List patient reports"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "array"
+                "items":
+                  "type": "object"
+                  "properties":
+                    "id":
+                      "type": "integer"
+                      "minimum": 1
+                    "title":
+                      "type": "string"
+                    "mimeType":
+                      "type": "string"
+                    "sizeBytes":
+                      "type": "integer"
+                      "minimum": 1
+                    "createdAt":
+                      "type": "string"
+        "400":
+          "description": "Invalid input"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "401":
+          "description": "Authentication required or credentials invalid"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "403":
+          "description": "Access denied"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+      "description": "Requires an accepted or completed appointment for doctors. Patients can list their own reports."
+      "parameters": [{"name":"patientId","in":"path","required":true,"schema":{"type":"integer","minimum":1}}]
+  "/reports/{reportId}/download":
+    "get":
+      "summary": "Download report"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/pdf":
+              "schema":
+                "type": "string"
+                "format": "binary"
+            "image/jpeg":
+              "schema":
+                "type": "string"
+                "format": "binary"
+            "image/png":
+              "schema":
+                "type": "string"
+                "format": "binary"
+        "400":
+          "description": "Invalid input"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "401":
+          "description": "Authentication required or credentials invalid"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "403":
+          "description": "Access denied"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "404":
+          "description": "Resource not found"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+      "description": "Available to the patient and doctors with an accepted or completed appointment for that patient."
+      "parameters": [{"name":"reportId","in":"path","required":true,"schema":{"type":"integer","minimum":1}}]
+  "/reports/{reportId}":
+    "delete":
+      "summary": "Delete report"
+      "responses":
+        "204":
+          "description": "Deleted"
+        "400":
+          "description": "Invalid input"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "401":
+          "description": "Authentication required or credentials invalid"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "403":
+          "description": "Access denied"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+        "404":
+          "description": "Resource not found"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "error":
+                    "type": "string"
+      "parameters": [{"name":"reportId","in":"path","required":true,"schema":{"type":"integer","minimum":1}}]
